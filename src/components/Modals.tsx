@@ -300,40 +300,42 @@ interface ResultModalProps {
   onHub: () => void;
 }
 
-export const ResultModal: React.FC<ResultModalProps> = ({ summary, onPrimary, onHub }) => (
-  <ModalShell title="">
-    <div className="text-center">
-      <h4 className="font-display font-black text-2xl text-[var(--primary-dark)]">
-        {summary.won ? '🎉 Level Cleared!' : 'Basin Full!'}
-      </h4>
-      <p className="text-sm font-bold text-[var(--text-muted)] mt-1">
-        Performance Rating: {summary.rating}
-      </p>
-    </div>
-
-    <div className="grid grid-cols-2 gap-2.5">
-      <div className="rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-card)] p-3 text-center">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">Run Score</div>
-        <div className="font-display font-black text-2xl text-[var(--text-dark)] font-tabular mt-1">{summary.score}</div>
+export const ResultModal: React.FC<ResultModalProps> = ({ summary, onPrimary, onHub }) => {
+  const isFinalClear = summary.won && summary.mode === 'classic' && summary.level >= 15;
+  return (
+    <ModalShell title="">
+      <div className="text-center">
+        <h4 className="font-display font-black text-2xl text-[var(--primary-dark)]">
+          {isFinalClear ? '🏆 All Levels Cleared!' : summary.won ? '🎉 Level Cleared!' : 'Basin Full!'}
+        </h4>
+        <p className="text-sm font-bold text-[var(--text-muted)] mt-1">
+          Performance Rating: {summary.rating}
+        </p>
       </div>
-      <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Goal</div>
-        <div className="font-display font-black text-2xl text-amber-950 font-tabular mt-1">
-          {summary.mode === 'endless' ? '∞' : summary.goal}
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-card)] p-3 text-center">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">Run Score</div>
+          <div className="font-display font-black text-2xl text-[var(--text-dark)] font-tabular mt-1">{summary.score}</div>
+        </div>
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Goal</div>
+          <div className="font-display font-black text-2xl text-amber-950 font-tabular mt-1">
+            {summary.mode === 'endless' ? '∞' : summary.goal}
+          </div>
         </div>
       </div>
-    </div>
 
-    <button
-      type="button"
-      onClick={() => {
-        soundEngine.playClick();
-        onPrimary();
-      }}
-      className="btn-mergloo w-full py-3.5 text-base"
-    >
-      {summary.won ? 'Next Level ➔' : '↻ Try Again'}
-    </button>
+      <button
+        type="button"
+        onClick={() => {
+          soundEngine.playClick();
+          onPrimary();
+        }}
+        className="btn-mergloo w-full py-3.5 text-base"
+      >
+        {isFinalClear ? '↻ Play Again' : summary.won ? 'Next Level ➔' : '↻ Try Again'}
+      </button>
 
     <button
       type="button"
@@ -346,4 +348,5 @@ export const ResultModal: React.FC<ResultModalProps> = ({ summary, onPrimary, on
       Back to Hub
     </button>
   </ModalShell>
-);
+  );
+};

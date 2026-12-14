@@ -1,0 +1,8 @@
+{
+	"appId": "com.jarhop.game",
+	"appName": "JARHOP",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": false
+	}
+}

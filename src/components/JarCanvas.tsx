@@ -47,6 +47,33 @@ function spawnNextVal(): number {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+function traceRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radii: number | [number, number, number, number],
+) {
+  const [tl, tr, br, bl] = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
+  const rTL = Math.max(0, Math.min(tl, w / 2, h / 2));
+  const rTR = Math.max(0, Math.min(tr, w / 2, h / 2));
+  const rBR = Math.max(0, Math.min(br, w / 2, h / 2));
+  const rBL = Math.max(0, Math.min(bl, w / 2, h / 2));
+
+  ctx.beginPath();
+  ctx.moveTo(x + rTL, y);
+  ctx.lineTo(x + w - rTR, y);
+  if (rTR > 0) ctx.quadraticCurveTo(x + w, y, x + w, y + rTR);
+  ctx.lineTo(x + w, y + h - rBR);
+  if (rBR > 0) ctx.quadraticCurveTo(x + w, y + h, x + w - rBR, y + h);
+  ctx.lineTo(x + rBL, y + h);
+  if (rBL > 0) ctx.quadraticCurveTo(x, y + h, x, y + h - rBL);
+  ctx.lineTo(x, y + rTL);
+  if (rTL > 0) ctx.quadraticCurveTo(x, y, x + rTL, y);
+  ctx.closePath();
+}
+
 export const JarCanvas: React.FC<JarCanvasProps> = ({
   runKey,
   bankTrigger,
@@ -65,6 +92,25 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
   const settingsRef = useRef(settings);
   const pausedRef = useRef(paused);
   const runScoreRef = useRef(0);
+  const callbacksRef = useRef({
+    onScoreChange,
+    onNextOrbChange,
+    onSparkleChange,
+    onPaceChange,
+    onMergeEvent,
+    onRoundEnd,
+  });
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onScoreChange,
+      onNextOrbChange,
+      onSparkleChange,
+      onPaceChange,
+      onMergeEvent,
+      onRoundEnd,
+    };
+  }, [onScoreChange, onNextOrbChange, onSparkleChange, onPaceChange, onMergeEvent, onRoundEnd]);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -78,9 +124,9 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
   useEffect(() => {
     if (bankTrigger > 0) {
       runScoreRef.current = 0;
-      onScoreChange(0);
+      callbacksRef.current.onScoreChange(0);
     }
-  }, [bankTrigger, onScoreChange]);
+  }, [bankTrigger]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -111,14 +157,15 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
     let dropLock = false;
     let dropLockTimeout: number | undefined;
     let roundEnded = false;
+    let dangerActive = false;
     let winTimeout: number | undefined;
     let lastMergeTime = Date.now();
     let rafId = 0;
 
-    onScoreChange(0);
-    onNextOrbChange(nextOrbVal);
-    onSparkleChange(sparkle);
-    onPaceChange({ text: '👍 GOOD PACE', cls: 'pace-good' });
+    callbacksRef.current.onScoreChange(0);
+    callbacksRef.current.onNextOrbChange(nextOrbVal);
+    callbacksRef.current.onSparkleChange(sparkle);
+    callbacksRef.current.onPaceChange({ text: '👍 GOOD PACE', cls: 'pace-good' });
 
     const getVesselBox = () => {
       const w = canvas.clientWidth || 360;
@@ -155,7 +202,7 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
       soundEngine.playDrop();
       currentOrbVal = nextOrbVal;
       nextOrbVal = spawnNextVal();
-      onNextOrbChange(nextOrbVal);
+      callbacksRef.current.onNextOrbChange(nextOrbVal);
       dropLock = true;
       dropLockTimeout = window.setTimeout(() => {
         dropLock = false;
@@ -187,6 +234,10 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
       dropOrb();
     };
 
+    const handlePointerCancel = () => {
+      dragging = false;
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (pausedRef.current || roundEnded) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -204,6 +255,7 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
     canvas.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerCancel);
     window.addEventListener('keydown', handleKeyDown);
 
     const finishRound = (won: boolean) => {
@@ -212,7 +264,7 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
       const goal = getLevelGoal(level);
       if (won) soundEngine.playWin();
       else soundEngine.playGameOver();
-      onRoundEnd({
+      callbacksRef.current.onRoundEnd({
         won,
         mode,
         level,
@@ -287,82 +339,94 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
         }
       }
 
-      for (let i = 0; i < orbs.length; i++) {
-        for (let j = i + 1; j < orbs.length; j++) {
-          const a = orbs[i];
-          const b = orbs[j];
-          if (a.merged || b.merged) continue;
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = a.r + b.r;
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < orbs.length; i++) {
+          for (let j = i + 1; j < orbs.length; j++) {
+            const a = orbs[i];
+            const b = orbs[j];
+            if (a.merged || b.merged) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
 
-          if (dist < minDist && dist > 0) {
-            if (a.val === b.val) {
-              a.merged = true;
-              b.merged = true;
-              const nextVal = a.val * 2;
-              const mx = (a.x + b.x) / 2;
-              const my = (a.y + b.y) / 2;
-              const inDouble = my >= vessel.doubleY;
-              const mult = sparkle >= 100 ? 2 : sparkle >= 50 ? 1.5 : 1;
-              const gained = Math.round(nextVal * (inDouble ? 2 : 1) * mult);
+            if (dist < minDist) {
+              if (pass === 0 && a.val === b.val) {
+                a.merged = true;
+                b.merged = true;
+                const nextVal = a.val * 2;
+                const mx = (a.x + b.x) / 2;
+                const my = (a.y + b.y) / 2;
+                const inDouble = my >= vessel.doubleY;
+                const mult = sparkle >= 100 ? 2 : sparkle >= 50 ? 1.5 : 1;
+                const gained = Math.round(nextVal * (inDouble ? 2 : 1) * mult);
 
-              runScoreRef.current += gained;
-              sparkle = Math.min(100, sparkle + (inDouble ? 20 : 12));
-              soundEngine.playMerge(nextVal, inDouble);
+                runScoreRef.current += gained;
+                sparkle = Math.min(100, sparkle + (inDouble ? 20 : 12));
+                soundEngine.playMerge(nextVal, inDouble);
 
-              const now = Date.now();
-              const dt = (now - lastMergeTime) / 1000;
-              lastMergeTime = now;
-              if (inDouble || dt < 2.2) {
-                onPaceChange({ text: '🔥 EXCELLENT SPEED', cls: 'pace-excellent' });
-              } else if (dt < 4.5) {
-                onPaceChange({ text: '👍 GOOD PACE', cls: 'pace-good' });
-              } else {
-                onPaceChange({ text: '⚡ KEEP TRYING', cls: 'pace-keep' });
-              }
+                const now = Date.now();
+                const dt = (now - lastMergeTime) / 1000;
+                lastMergeTime = now;
+                if (inDouble || dt < 2.2) {
+                  callbacksRef.current.onPaceChange({ text: '🔥 EXCELLENT SPEED', cls: 'pace-excellent' });
+                } else if (dt < 4.5) {
+                  callbacksRef.current.onPaceChange({ text: '👍 GOOD PACE', cls: 'pace-good' });
+                } else {
+                  callbacksRef.current.onPaceChange({ text: '⚡ KEEP TRYING', cls: 'pace-keep' });
+                }
 
-              orbs.push({
-                x: mx,
-                y: my,
-                vx: 0,
-                vy: -2,
-                r: getRadius(nextVal),
-                val: nextVal,
-                merged: false,
-                settledTicks: 0,
-              });
-
-              if (!settingsRef.current.reduceMotion) {
-                fxList.push({
+                orbs.push({
                   x: mx,
-                  y: my - 6,
-                  text: `+${gained}`,
-                  sub: inDouble ? '2× SURGE!' : undefined,
-                  color: inDouble ? '#0f766e' : '#b45309',
-                  life: 1,
+                  y: my,
+                  vx: 0,
+                  vy: -2,
+                  r: getRadius(nextVal),
+                  val: nextVal,
+                  merged: false,
+                  settledTicks: 0,
                 });
-              }
 
-              onScoreChange(runScoreRef.current);
-              onSparkleChange(sparkle);
-              onMergeEvent(nextVal, runScoreRef.current);
+                if (!settingsRef.current.reduceMotion) {
+                  fxList.push({
+                    x: mx,
+                    y: my - 6,
+                    text: `+${gained}`,
+                    sub: inDouble ? '2× SURGE!' : undefined,
+                    color: inDouble ? '#0f766e' : '#b45309',
+                    life: 1,
+                  });
+                }
 
-              if (mode === 'classic' && runScoreRef.current >= getLevelGoal(level) && !winTimeout) {
-                winTimeout = window.setTimeout(() => finishRound(true), 260);
+                callbacksRef.current.onScoreChange(runScoreRef.current);
+                callbacksRef.current.onSparkleChange(sparkle);
+                callbacksRef.current.onMergeEvent(nextVal, runScoreRef.current);
+
+                if (mode === 'classic' && runScoreRef.current >= getLevelGoal(level) && !winTimeout) {
+                  winTimeout = window.setTimeout(() => finishRound(true), 260);
+                }
+              } else {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dist > 0.0001 ? dx / dist : 1;
+                const ny = dist > 0.0001 ? dy / dist : 0;
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+                a.vx *= 0.84;
+                b.vx *= 0.84;
               }
-            } else {
-              const overlap = (minDist - dist) * 0.5;
-              const nx = dx / dist;
-              const ny = dy / dist;
-              a.x -= nx * overlap;
-              a.y -= ny * overlap;
-              b.x += nx * overlap;
-              b.y += ny * overlap;
-              a.vx *= 0.82;
-              b.vx *= 0.82;
             }
+          }
+        }
+
+        for (const o of orbs) {
+          if (o.merged) continue;
+          if (o.x - o.r < vessel.left) o.x = vessel.left + o.r;
+          if (o.x + o.r > vessel.right) o.x = vessel.right - o.r;
+          if (o.y + o.r > vessel.bottom) {
+            o.y = vessel.bottom - o.r;
+            if (o.vy > 0) o.vy = 0;
           }
         }
       }
@@ -382,8 +446,12 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
           o.settledTicks = 0;
         }
       }
-      if (danger) {
-        onPaceChange({ text: '⚠️ BASIN HIGH', cls: 'pace-fear' });
+      if (danger && !dangerActive) {
+        dangerActive = true;
+        callbacksRef.current.onPaceChange({ text: '⚠️ BASIN HIGH', cls: 'pace-fear' });
+      } else if (!danger && dangerActive) {
+        dangerActive = false;
+        callbacksRef.current.onPaceChange({ text: '👍 GOOD PACE', cls: 'pace-good' });
       }
     };
 
@@ -397,13 +465,11 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
 
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-      ctx.beginPath();
-      ctx.roundRect(vessel.left, vessel.top, vessel.width, vessel.height, 24);
+      traceRoundedRect(ctx, vessel.left, vessel.top, vessel.width, vessel.height, 24);
       ctx.fill();
 
       ctx.fillStyle = vTheme.zone;
-      ctx.beginPath();
-      ctx.roundRect(vessel.left, vessel.doubleY, vessel.width, vessel.bottom - vessel.doubleY, [0, 0, 24, 24]);
+      traceRoundedRect(ctx, vessel.left, vessel.doubleY, vessel.width, vessel.bottom - vessel.doubleY, [0, 0, 24, 24]);
       ctx.fill();
 
       ctx.save();
@@ -416,6 +482,18 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
       ctx.stroke();
       ctx.restore();
 
+      if (dangerActive) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(vessel.left + 10, vessel.top + 32);
+        ctx.lineTo(vessel.right - 10, vessel.top + 32);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.fillStyle = vTheme.labelColor;
       ctx.font = '800 10px Outfit, system-ui, sans-serif';
       ctx.textAlign = 'right';
@@ -423,8 +501,7 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
 
       ctx.strokeStyle = vTheme.border;
       ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(vessel.left, vessel.top, vessel.width, vessel.height, 24);
+      traceRoundedRect(ctx, vessel.left, vessel.top, vessel.width, vessel.height, 24);
       ctx.stroke();
 
       const curR = getRadius(currentOrbVal);
@@ -489,6 +566,7 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
       canvas.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerCancel);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [runKey, mode, level]);

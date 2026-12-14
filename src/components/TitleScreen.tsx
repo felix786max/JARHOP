@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MERGLOO_MASCOT_PATH } from '../data/gameConfig';
 import { soundEngine } from '../utils/sound';
 
@@ -8,11 +8,19 @@ interface TitleScreenProps {
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterWorld }) => {
   const [bouncing, setBouncing] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleMascotTap = () => {
     soundEngine.playFluffy();
     setBouncing(true);
-    setTimeout(() => setBouncing(false), 300);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setBouncing(false), 300);
   };
 
   return (

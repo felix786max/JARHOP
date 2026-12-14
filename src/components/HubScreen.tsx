@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, BarChart3, Compass, Play, SlidersHorizontal } from 'lucide-react';
 import { getLevelGoal, MERGLOO_MASCOT_PATH } from '../data/gameConfig';
 import { GameMode, StatsState } from '../types/game';
@@ -22,11 +22,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onBackTitle,
 }) => {
   const [excited, setExcited] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const pulseFluffy = () => {
     soundEngine.playFluffy();
     setExcited(true);
-    setTimeout(() => setExcited(false), 260);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setExcited(false), 260);
   };
 
   const goal = getLevelGoal(selectedLevel);
