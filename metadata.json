@@ -1,0 +1,6 @@
+{
+  "name": "JARHOP — Drop • Match • Merge",
+  "description": "A playful physics-based number-merging puzzle game inside a glass jar with Fluffy the mascot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

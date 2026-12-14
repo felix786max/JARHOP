@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+:root {
+  /* Default Theme: Meadow Mint (matches Mergloo sky-island & mint mascot) */
+  --bg-top: #e6f7ff;
+  --bg-mid: #dff8f0;
+  --bg-bot: #fefce8;
+  --bg-orb-glow: rgba(20, 184, 166, 0.14);
+  --surface-card: rgba(255, 255, 255, 0.92);
+  --surface-soft: #f0fdf9;
+  --border-card: rgba(13, 148, 136, 0.16);
+  --primary: #0d9488;
+  --primary-light: #2dd4bf;
+  --primary-dark: #115e59;
+  --amber: #f59e0b;
+  --amber-dark: #b45309;
+  --text-dark: #0f2e2b;
+  --text-muted: #4b6b66;
+}
+
+body.theme-sky {
+  --bg-top: #e0f2fe;
+  --bg-mid: #eff6ff;
+  --bg-bot: #f5f3ff;
+  --bg-orb-glow: rgba(14, 165, 233, 0.14);
+  --surface-card: rgba(255, 255, 255, 0.94);
+  --surface-soft: #f0f9ff;
+  --border-card: rgba(2, 132, 199, 0.16);
+  --primary: #0284c7;
+  --primary-light: #38bdf8;
+  --primary-dark: #075985;
+  --text-dark: #0c2d48;
+  --text-muted: #476885;
+}
+
+body.theme-amber {
+  --bg-top: #fffbeb;
+  --bg-mid: #fef3c7;
+  --bg-bot: #ffedd5;
+  --bg-orb-glow: rgba(245, 158, 11, 0.15);
+  --surface-card: rgba(255, 255, 255, 0.94);
+  --surface-soft: #fffbeb;
+  --border-card: rgba(217, 119, 6, 0.18);
+  --primary: #d97706;
+  --primary-light: #fbbf24;
+  --primary-dark: #92400e;
+  --text-dark: #451a03;
+  --text-muted: #78553a;
+}
+
+body.high-contrast {
+  --text-dark: #09090b;
+  --text-muted: #18181b;
+  --border-card: rgba(9, 9, 11, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--text-dark);
+  background:
+    radial-gradient(circle at 18% 14%, var(--bg-orb-glow) 0%, transparent 42%),
+    radial-gradient(circle at 82% 20%, rgba(251, 191, 36, 0.16) 0%, transparent 40%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+}
+
+.mergloo-shell {
+  width: 100%;
+  max-width: 448px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) 14px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.font-tabular {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mergloo Wordmark */
+.brand-merg {
+  background: linear-gradient(180deg, #5eead4 0%, #0d9488 60%, #115e59 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(15, 46, 43, 0.25));
+}
+
+.brand-loo {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(146, 64, 14, 0.28));
+}
+
+/* Tactile Emerald-Teal Mergloo Button */
+.btn-mergloo {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary) 55%, var(--primary-dark) 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 4px solid var(--primary-dark);
+  border-radius: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(13, 148, 136, 0.24), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.14s ease;
+}
+
+.btn-mergloo:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.btn-mergloo:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn-mergloo:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Porcelain Surface Card */
+.card-mergloo {
+  background: var(--surface-card);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 10px 26px rgba(15, 46, 43, 0.08), 0 0 0 1px var(--border-card);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+body.reduce-motion .animate-float-gentle,
+body.reduce-motion * {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Pace badge variants */
+.pace-chip {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pace-excellent { background: #d1fae5; border-color: #34d399; color: #065f46; }
+.pace-good { background: #e0f2fe; border-color: #38bdf8; color: #075985; }
+.pace-fear { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+.pace-keep { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+
+canvas#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 18px;
+  touch-action: none;
+  cursor: crosshair;
+}
