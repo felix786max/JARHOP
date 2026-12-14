@@ -69,8 +69,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-display font-black text-lg leading-none shrink-0">
-              <span className="brand-merg">Merg</span>
-              <span className="brand-loo">loo</span>
+              <span className="brand-merg">JAR</span>
+              <span className="brand-loo">HOP</span>
             </span>
             <span className="text-[11px] font-extrabold text-[var(--primary-dark)] bg-[var(--surface-soft)] border border-[var(--border-card)] px-2.5 py-0.5 rounded-lg truncate font-tabular">
               {mode === 'endless'

@@ -179,7 +179,7 @@ export const AchievementsModal: React.FC<{ stats: StatsState; onClose: () => voi
     { title: 'First Merge', desc: 'Merge two matching orbs', done: stats.totalMerges >= 1 },
     { title: 'Smart Banker', desc: 'Bank 250+ total points', done: stats.totalBanked >= 250 },
     { title: 'Sweet 64 Orb', desc: 'Reach a 64 orb', done: stats.highestOrb >= 64 },
-    { title: 'Mergloo Master', desc: 'Score 1,200+ in a run', done: stats.bestScore >= 1200 },
+    { title: 'JARHOP Master', desc: 'Score 1,200+ in a run', done: stats.bestScore >= 1200 },
   ];
 
   return (

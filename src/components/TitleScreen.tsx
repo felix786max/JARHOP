@@ -16,7 +16,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterWorld }) => {
   };
 
   return (
-    <section className="flex-1 flex flex-col items-center justify-between py-3 px-1 text-center">
+    <section className="flex-1 flex flex-col items-center justify-between py-4 px-1 text-center">
       {/* Subtle Top Evolution Header */}
       <div className="flex items-center gap-2 text-xs font-extrabold tracking-widest uppercase text-[var(--text-muted)]">
         <span className="w-6 h-6 rounded-full bg-amber-400 text-white flex items-center justify-center shadow-xs font-display">2</span>
@@ -28,8 +28,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterWorld }) => {
         <span className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-xs font-display">32</span>
       </div>
 
-      {/* Integrated Mascot + Mergloo Wordmark Showcase */}
-      <div className="w-full max-w-[332px] flex flex-col items-center">
+      {/* JARHOP Mascot Showcase (JARHOP title is already inside the artwork) */}
+      <div className="w-full max-w-[348px] flex flex-col items-center">
         <button
           type="button"
           onClick={handleMascotTap}
@@ -40,26 +40,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterWorld }) => {
         >
           <img
             src={MERGLOO_MASCOT_PATH}
-            alt="Mergloo fluffy mascot with number orbs"
+            alt="JARHOP fluffy mascot with number orbs"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-
-          {/* Seamless Bottom Scrim + Carved Mergloo Title Lockup */}
-          <div className="absolute inset-x-0 bottom-0 pt-14 pb-4 px-4 bg-gradient-to-t from-teal-950/90 via-teal-950/50 to-transparent flex flex-col items-center">
-            <h1 className="font-display font-black text-[2.65rem] leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
-              <span className="text-teal-200">Merg</span>
-              <span className="text-amber-300">loo</span>
-            </h1>
-            <span className="mt-1 text-[11px] font-bold tracking-[0.2em] uppercase text-white/90 drop-shadow">
-              Drop · Match · Evolve
-            </span>
-          </div>
         </button>
       </div>
 
       {/* Primary Action Footer */}
-      <div className="w-full max-w-[332px] flex flex-col items-center gap-2.5">
+      <div className="w-full max-w-[348px] flex flex-col items-center gap-2.5">
         <button
           type="button"
           onClick={() => {
@@ -68,7 +57,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterWorld }) => {
           }}
           className="btn-mergloo w-full py-3.5 px-6 text-lg tracking-wide"
         >
-          Enter Mergloo ➔
+          Enter JARHOP ➔
         </button>
         <p className="text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)]">
           15 Classic Stages · Endless Sky Basin

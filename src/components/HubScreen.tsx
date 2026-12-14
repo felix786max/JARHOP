@@ -47,16 +47,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           >
             <img
               src={MERGLOO_MASCOT_PATH}
-              alt="Mergloo mascot avatar"
+              alt="JARHOP mascot avatar"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[50%_38%]"
             />
           </button>
 
           <div className="min-w-0">
             <div className="font-display font-black text-2xl leading-none tracking-tight">
-              <span className="brand-merg">Merg</span>
-              <span className="brand-loo">loo</span>
+              <span className="brand-merg">JAR</span>
+              <span className="brand-loo">HOP</span>
             </div>
             <p className="text-xs font-bold text-[var(--text-muted)] mt-1 truncate">
               Sky Island Merge

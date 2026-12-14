@@ -1,12 +1,12 @@
 import { OrbPaletteEntry, VesselStyleId } from '../types/game';
 
-export const MERGLOO_MASCOT_PATH = '/assets/aistudio/Whimsical_Number_Puzzle_Mascot_5bdabfcc.png';
+export const MERGLOO_MASCOT_PATH = '/assets/aistudio/Gemini_Generated_Image_b62z8ib62z8ib62z_347fef66.jpeg';
 
 export const LEVEL_GOALS = [
   450, 700, 1000, 1400, 1850, 2400, 3000, 3700, 4500, 5400, 6400, 7500, 8800, 10200, 12000,
 ];
 
-// Orb colors harmonized directly with the Mergloo mascot artwork (2 orange, 4 violet, 8 lime, 16 sky, 32 pink, ...)
+// Orb colors harmonized directly with the JARHOP mascot artwork (2 orange, 4 violet, 8 lime, 16 sky, 32 pink, ...)
 export const ORB_PALETTE: Record<number, OrbPaletteEntry> = {
   2: { light: '#fde68a', mid: '#f59e0b', dark: '#b45309' },
   4: { light: '#e9d5ff', mid: '#9333ea', dark: '#581c87' },

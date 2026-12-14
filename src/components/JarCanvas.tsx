@@ -493,5 +493,5 @@ export const JarCanvas: React.FC<JarCanvasProps> = ({
     };
   }, [runKey, mode, level]);
 
-  return <canvas id="gameCanvas" ref={canvasRef} aria-label="Mergloo Sky Basin Arena" />;
+  return <canvas id="gameCanvas" ref={canvasRef} aria-label="JARHOP Sky Basin Arena" />;
 };
